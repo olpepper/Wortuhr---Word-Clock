@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0c10">
+  <title>Wortuhr Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+
+  <header class="topbar">
+    <a class="brand" href="#dashboard" data-view-link="dashboard" aria-label="Dashboard öffnen">
+      <span class="brand-mark">WI</span>
+      <span><strong>Wortuhr</strong><small>Studio</small></span>
+    </a>
+    <div class="top-status">
+      <span class="status-dot" id="connectionDot"></span>
+      <span id="connectionText">Verbinde</span>
+      <span class="ip-address" id="ipAddress"></span>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <nav class="sidebar" aria-label="Navigation">
+      <button class="nav-item active" data-view="dashboard"><span>◫</span>Übersicht</button>
+      <button class="nav-item" data-view="appearance"><span>◉</span>Anzeige</button>
+      <button class="nav-item" data-view="effects"><span>✦</span>Effekte</button>
+      <button class="nav-item" data-view="editor"><span>⌘</span>Editor</button>
+      <button class="nav-item" data-view="network"><span>⌁</span>Netzwerk</button>
+      <button class="nav-item" data-view="system"><span>⚙</span>System</button>
+    </nav>
+
+    <main class="content">
+      <section class="view active" id="view-dashboard">
+        <div class="section-heading">
+          <div><span class="eyebrow">Live</span><h1 id="currentTime">Wortuhr</h1></div>
+          <button class="button ghost" id="showClockButton">Uhrzeit anzeigen</button>
+        </div>
+
+        <div class="dashboard-grid">
+          <article class="card clock-card">
+            <div class="card-head">
+              <div><span class="card-label">LED-Matrix</span><strong id="sceneName">Uhr</strong></div>
+              <span class="badge" id="brightnessBadge">80 %</span>
+            </div>
+            <div class="clock-frame">
+              <div class="clock-matrix" id="clockMatrix" aria-label="Vorschau der Wortuhr"></div>
+              <div class="minute-dots" id="minuteDots"></div>
+            </div>
+          </article>
+
+          <div class="dashboard-side">
+            <article class="card metric-card">
+              <span class="card-label">Systemzustand</span>
+              <div class="metric-row"><span>RTC</span><strong id="rtcState">Prüfe</strong></div>
+              <div class="metric-row"><span>NTP</span><strong id="ntpState">Prüfe</strong></div>
+              <div class="metric-row"><span>Temperatur</span><strong id="temperatureState">Keine Daten</strong></div>
+              <div class="metric-row"><span>Freier Speicher</span><strong id="heapState">Keine Daten</strong></div>
+            </article>
+
+            <article class="card timer-card">
+              <div class="card-head"><div><span class="card-label">Timer</span><strong id="timerState">Bereit</strong></div><span>⌛</span></div>
+              <div class="timer-inputs">
+                <label><span>Minuten</span><input id="timerMinutes" type="number" min="0" max="1440" value="5"></label>
+                <label><span>Sekunden</span><input id="timerSeconds" type="number" min="0" max="59" value="0"></label>
+              </div>
+              <div class="button-row">
+                <button class="button primary" id="startTimerButton">Starten</button>
+                <button class="button subtle" id="stopTimerButton">Stoppen</button>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-appearance">
+        <div class="section-heading"><div><span class="eyebrow">Konfiguration</span><h1>Anzeige</h1><p>Farben, Helligkeit und Sprachstil festlegen.</p></div></div>
+        <form id="appearanceForm" class="settings-grid">
+          <article class="card settings-card">
+            <div class="card-head"><div><span class="card-label">Licht</span><strong>Farbe und Leistung</strong></div></div>
+            <label class="field color-field"><span>Wortfarbe</span><input id="wordColor" type="color" value="#ffe1c8"></label>
+            <label class="field"><span>Helligkeit am Tag <output id="dayBrightnessOutput">80 %</output></span><input id="dayBrightness" type="range" min="0" max="100" value="80"></label>
+            <label class="field"><span>Helligkeit in der Nacht <output id="nightBrightnessOutput">20 %</output></span><input id="nightBrightness" type="range" min="0" max="100" value="20"></label>
+            <label class="field"><span>Maximalstrom in mA</span><input id="maxCurrentMa" type="number" min="250" max="10000" step="50" value="2500"></label>
+          </article>
+
+          <article class="card settings-card">
+            <div class="card-head"><div><span class="card-label">Zeitdarstellung</span><strong>Sprache und Übergang</strong></div></div>
+            <label class="field"><span>Dialekt</span><select id="dialect"><option value="0">Westdeutsch, Viertel nach</option><option value="1">Ostdeutsch, Viertel und Dreiviertel</option></select></label>
+            <div class="split-fields">
+              <label class="field"><span>Nacht ab</span><input id="nightStartHour" type="number" min="0" max="23" value="22"></label>
+              <label class="field"><span>Nacht bis</span><input id="nightEndHour" type="number" min="0" max="23" value="6"></label>
+            </div>
+            <label class="field"><span>Überblendung <output id="transitionOutput">700 ms</output></span><input id="transitionMs" type="range" min="0" max="3000" step="50" value="700"></label>
+            <label class="switch-row"><span><strong>Startanimation</strong><small>Beim Einschalten eine kurze Animation zeigen</small></span><input id="startupAnimation" type="checkbox" checked><i></i></label>
+          </article>
+          <button class="button primary form-submit" type="submit">Anzeige speichern</button>
+        </form>
+      </section>
+
+      <section class="view" id="view-effects">
+        <div class="section-heading"><div><span class="eyebrow">Galerie</span><h1>Piktogramme</h1><p>Symbole und Animationen direkt auf der Wortuhr abspielen.</p></div></div>
+        <article class="card effect-controls">
+          <label class="field color-field compact"><span>Effektfarbe</span><input id="effectColor" type="color" value="#ff4f81"></label>
+          <label class="field"><span>Bilddauer</span><select id="effectSpeed"><option value="180">Schnell</option><option value="350" selected>Normal</option><option value="650">Ruhig</option></select></label>
+          <label class="field"><span>Wiederholungen</span><input id="effectLoops" type="number" min="1" max="30" value="3"></label>
+        </article>
+        <div class="effect-gallery" id="effectGallery"></div>
+      </section>
+
+      <section class="view" id="view-editor">
+        <div class="section-heading"><div><span class="eyebrow">Kreativmodus</span><h1>Piktogramm-Editor</h1><p>Bis zu acht Bilder zeichnen und als Animation speichern.</p></div></div>
+        <div class="editor-layout">
+          <article class="card editor-card">
+            <div class="editor-toolbar">
+              <div class="frame-tabs" id="frameTabs"></div>
+              <div class="button-row compact-row">
+                <button class="icon-button" id="addFrameButton" title="Bild duplizieren">+</button>
+                <button class="icon-button danger" id="deleteFrameButton" title="Bild löschen">×</button>
+              </div>
+            </div>
+            <div class="pixel-editor" id="pixelEditor"></div>
+            <p class="editor-hint">Klicke oder ziehe über die Buchstaben, um Positionen umzuschalten.</p>
+          </article>
+
+          <article class="card settings-card editor-settings">
+            <label class="field"><span>Name</span><input id="customName" type="text" maxlength="23" value="Eigenes Symbol"></label>
+            <label class="field color-field"><span>Farbe</span><input id="customColor" type="color" value="#ff4f81"></label>
+            <label class="field"><span>Bilddauer in ms</span><input id="customSpeed" type="number" min="80" max="5000" value="400"></label>
+            <label class="field"><span>Wiederholungen</span><input id="customLoops" type="number" min="1" max="30" value="3"></label>
+            <div class="button-stack">
+              <button class="button primary" id="saveCustomButton">Speichern und abspielen</button>
+              <button class="button subtle" id="previewCustomButton">Nur Vorschau</button>
+              <button class="button ghost" id="clearFrameButton">Aktuelles Bild leeren</button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="view" id="view-network">
+        <div class="section-heading"><div><span class="eyebrow">Verbindung</span><h1>Netzwerk und Zeit</h1><p>Die Uhr bleibt auch ohne Netzwerk vollständig funktionsfähig.</p></div></div>
+        <form id="networkForm" class="settings-grid">
+          <article class="card settings-card">
+            <div class="card-head"><div><span class="card-label">Heimnetz</span><strong>WLAN-Zugang</strong></div></div>
+            <label class="field"><span>WLAN-Name</span><input id="wifiSsid" type="text" maxlength="32" autocomplete="off"></label>
+            <label class="field"><span>WLAN-Passwort</span><input id="wifiPassword" type="password" maxlength="64" autocomplete="new-password" placeholder="Unverändert lassen"></label>
+            <label class="field"><span>Hostname</span><div class="input-suffix"><input id="hostname" type="text" maxlength="31" value="wortuhr"><span>.local</span></div></label>
+            <label class="switch-row warning-switch"><span><strong>Gespeichertes WLAN entfernen</strong><small>Nach dem Neustart öffnet sich das Setup-Netzwerk</small></span><input id="forgetWifi" type="checkbox"><i></i></label>
+          </article>
+
+          <article class="card settings-card">
+            <div class="card-head"><div><span class="card-label">Setup und Uhrzeit</span><strong>Fallback-Zugang</strong></div></div>
+            <label class="field"><span>Setup-Passwort</span><input id="setupApPassword" type="password" minlength="8" maxlength="64" autocomplete="new-password" placeholder="Unverändert lassen"></label>
+            <label class="field"><span>Setup-Laufzeit in Sekunden</span><input id="setupApTimeoutSeconds" type="number" min="60" max="3600" value="300"></label>
+            <label class="field"><span>Zeitzone</span><select id="timezone"><option value="CET-1CEST,M3.5.0/2,M10.5.0/3">Europe/Berlin</option><option value="UTC0">UTC</option></select></label>
+            <label class="switch-row"><span><strong>NTP-Synchronisierung</strong><small>RTC bei Netzwerkverbindung automatisch abgleichen</small></span><input id="ntpEnabled" type="checkbox" checked><i></i></label>
+          </article>
+          <button class="button primary form-submit" type="submit">Netzwerk speichern</button>
+        </form>
+      </section>
+
+      <section class="view" id="view-system">
+        <div class="section-heading"><div><span class="eyebrow">Wartung</span><h1>System</h1><p>Zeit, Firmware und Konfiguration verwalten.</p></div></div>
+        <div class="settings-grid">
+          <article class="card settings-card">
+            <div class="card-head"><div><span class="card-label">Echtzeituhr</span><strong id="systemTime">Keine Daten</strong></div></div>
+            <p class="muted">Übernimmt Datum und Uhrzeit des aktuellen Browsers.</p>
+            <button class="button subtle" id="setBrowserTimeButton">Browserzeit übernehmen</button>
+            <label class="switch-row"><span><strong>Stundeneffekt</strong><small>Zur vollen Stunde ein Piktogramm zeigen</small></span><input id="hourlyEffect" type="checkbox"><i></i></label>
+            <label class="field"><span>Piktogramm zur vollen Stunde</span><select id="hourlyEffectId"></select></label>
+            <button class="button primary" id="saveSystemSettingsButton">Zeitoptionen speichern</button>
+          </article>
+
+          <article class="card settings-card">
+            <div class="card-head"><div><span class="card-label">Firmware</span><strong>OTA-Update</strong></div></div>
+            <label class="upload-field"><input id="firmwareFile" type="file" accept=".bin"><span>Firmwaredatei auswählen</span><small id="firmwareFileName">Keine Datei ausgewählt</small></label>
+            <button class="button subtle" id="uploadFirmwareButton">Firmware übertragen</button>
+            <div class="separator"></div>
+            <div class="button-row">
+              <button class="button ghost" id="exportConfigButton">Exportieren</button>
+              <label class="button ghost file-button">Importieren<input id="importConfigFile" type="file" accept="application/json,.json"></label>
+            </div>
+            <button class="button danger-button" id="restartButton">ESP32 neu starten</button>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
