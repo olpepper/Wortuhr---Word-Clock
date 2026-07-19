@@ -95,6 +95,9 @@ button { color: inherit; }
 .field { display: grid; gap: 9px; color: var(--muted); font-size: 13px; }
 .field > span { display: flex; justify-content: space-between; gap: 15px; }
 .field output { color: #d9d8d4; font-variant-numeric: tabular-nums; }
+.network-diagnostic { display: grid; gap: 5px; padding: 13px 14px; background: rgba(255, 180, 94, .06); border: 1px solid rgba(255, 180, 94, .16); border-radius: 10px; }
+.network-diagnostic strong { color: #f1d1a5; font-size: 13px; }
+.network-diagnostic small { color: var(--muted); line-height: 1.45; }
 input[type="text"], input[type="password"], input[type="number"], select, .input-suffix { width: 100%; min-height: 44px; padding: 0 13px; color: var(--text); background: #101116; border: 1px solid var(--line); border-radius: 10px; outline: none; }
 input:focus, select:focus, .input-suffix:focus-within { border-color: rgba(255, 180, 94, .45); box-shadow: 0 0 0 3px rgba(255, 180, 94, .07); }
 select { appearance: none; background-image: linear-gradient(45deg, transparent 50%, #8f9099 50%), linear-gradient(135deg, #8f9099 50%, transparent 50%); background-position: calc(100% - 17px) 19px, calc(100% - 12px) 19px; background-size: 5px 5px; background-repeat: no-repeat; }

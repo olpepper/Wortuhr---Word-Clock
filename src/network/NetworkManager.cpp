@@ -8,6 +8,7 @@ namespace {
 
 constexpr uint8_t DnsPort = 53;
 constexpr uint32_t StationFallbackDelayMs = 15000;
+constexpr uint32_t StationRetryDelayMs = 20000;
 
 }  // namespace
 
@@ -17,13 +18,14 @@ void NetworkManager::begin(const AppConfig &config) {
   config_ = config;
   WiFi.persistent(false);
   WiFi.setAutoReconnect(true);
-  WiFi.setHostname(config_.hostname);
+  WiFi.setSleep(false);
 
   if (config_.wifiSsid[0] == '\0') {
     WiFi.mode(WIFI_AP);
     startSetupPortal();
   } else {
-    WiFi.mode(WIFI_AP_STA);
+    WiFi.mode(WIFI_STA);
+    WiFi.setHostname(config_.hostname);
     startStation();
   }
 }
@@ -31,13 +33,30 @@ void NetworkManager::begin(const AppConfig &config) {
 void NetworkManager::loop(uint32_t nowMs) {
   if (setupPortalActive_) dns_.processNextRequest();
 
+  const wl_status_t status = WiFi.status();
   const bool connected = stationConnected();
-  if (connected && !wasStationConnected_) updateMdns();
+  if (static_cast<int16_t>(status) != lastStationStatus_) {
+    lastStationStatus_ = static_cast<int16_t>(status);
+    Serial.printf("WLAN-Status: %s (%d)\n", stationState().c_str(), lastStationStatus_);
+  }
+
+  if (connected && !wasStationConnected_) {
+    updateMdns();
+    Serial.printf("WLAN verbunden: %s, IP %s, Signal %ld dBm\n",
+                  WiFi.SSID().c_str(), WiFi.localIP().toString().c_str(),
+                  static_cast<long>(WiFi.RSSI()));
+  } else if (!connected && wasStationConnected_) {
+    // Nach einem Verbindungsabbruch beginnt die Fallback-Zeit erneut.
+    stationAttemptStartedAt_ = nowMs;
+  }
   wasStationConnected_ = connected;
 
-  if (!connected && config_.wifiSsid[0] != '\0' &&
-      nowMs - stationAttemptStartedAt_ >= StationFallbackDelayMs && !setupPortalActive_) {
-    startSetupPortal();
+  if (!connected && config_.wifiSsid[0] != '\0') {
+    if (!setupPortalActive_ && nowMs - stationAttemptStartedAt_ >= StationFallbackDelayMs) {
+      startSetupPortal();
+    } else if (nowMs - stationAttemptStartedAt_ >= StationRetryDelayMs) {
+      startStation();
+    }
   }
 
   if (connected && setupPortalActive_ && setupClientCount() == 0 &&
@@ -78,23 +97,69 @@ String NetworkManager::connectedSsid() const {
   return stationConnected() ? WiFi.SSID() : String(config_.wifiSsid);
 }
 
+String NetworkManager::stationState() const {
+  if (config_.wifiSsid[0] == '\0') return "Kein Heimnetz konfiguriert";
+
+  switch (WiFi.status()) {
+    case WL_CONNECTED:
+      return "Verbunden";
+    case WL_NO_SSID_AVAIL:
+      return "WLAN nicht gefunden. Der ESP32 benötigt ein 2,4-GHz-Netz";
+    case WL_CONNECT_FAILED:
+      return "Anmeldung fehlgeschlagen. Passwort und Verschlüsselung prüfen";
+    case WL_CONNECTION_LOST:
+      return "Verbindung verloren. Neuer Versuch läuft";
+    case WL_IDLE_STATUS:
+    case WL_SCAN_COMPLETED:
+      return "Verbindung wird aufgebaut";
+    case WL_DISCONNECTED:
+    default:
+      return "Nicht verbunden. Neuer Versuch läuft";
+  }
+}
+
+uint16_t NetworkManager::stationAttemptCount() const {
+  return stationAttemptCount_;
+}
+
 void NetworkManager::startStation() {
+  if (config_.wifiSsid[0] == '\0') return;
+
+  const wifi_mode_t mode = WiFi.getMode();
+  if (mode == WIFI_OFF || mode == WIFI_AP) {
+    WiFi.mode(setupPortalActive_ ? WIFI_AP_STA : WIFI_STA);
+  }
+  WiFi.setHostname(config_.hostname);
+  WiFi.disconnect(false, false);
   stationAttemptStartedAt_ = millis();
+  ++stationAttemptCount_;
+  Serial.printf("WLAN-Verbindungsversuch %u mit SSID \"%s\", Passwort %s\n",
+                stationAttemptCount_, config_.wifiSsid,
+                config_.wifiPassword[0] == '\0' ? "nicht gesetzt" : "gesetzt");
   WiFi.begin(config_.wifiSsid, config_.wifiPassword);
 }
 
 void NetworkManager::startSetupPortal() {
-  if (WiFi.getMode() == WIFI_STA) WiFi.mode(WIFI_AP_STA);
+  const bool stationConfigured = config_.wifiSsid[0] != '\0';
+  const bool restartStation = stationConfigured && !stationConnected();
+  WiFi.mode(stationConfigured ? WIFI_AP_STA : WIFI_AP);
   const bool hasValidPassword = strlen(config_.setupApPassword) >= 8;
+  bool started = false;
   if (hasValidPassword) {
-    WiFi.softAP("WORTUHR-SETUP", config_.setupApPassword);
+    started = WiFi.softAP("WORTUHR-SETUP", config_.setupApPassword);
   } else {
-    WiFi.softAP("WORTUHR-SETUP");
+    started = WiFi.softAP("WORTUHR-SETUP");
   }
 
   setupPortalStartedAt_ = millis();
-  setupPortalActive_ = true;
-  dns_.start(DnsPort, "*", WiFi.softAPIP());
+  setupPortalActive_ = started;
+  if (started) {
+    dns_.start(DnsPort, "*", WiFi.softAPIP());
+    Serial.printf("Setup-WLAN aktiv: %s\n", WiFi.softAPIP().toString().c_str());
+  } else {
+    Serial.println("Setup-WLAN konnte nicht gestartet werden");
+  }
+  if (restartStation) startStation();
   updateDisplayVisual();
 }
 
@@ -102,6 +167,7 @@ void NetworkManager::stopSetupPortal() {
   dns_.stop();
   WiFi.softAPdisconnect(false);
   setupPortalActive_ = false;
+  if (config_.wifiSsid[0] != '\0') WiFi.mode(WIFI_STA);
   updateDisplayVisual();
 }
 

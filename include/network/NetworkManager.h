@@ -22,6 +22,8 @@ class NetworkManager {
   int32_t signalStrength() const;
   String ipAddress() const;
   String connectedSsid() const;
+  String stationState() const;
+  uint16_t stationAttemptCount() const;
 
  private:
   void startStation();
@@ -35,10 +37,11 @@ class NetworkManager {
   AppConfig config_{};
   uint32_t stationAttemptStartedAt_ = 0;
   uint32_t setupPortalStartedAt_ = 0;
+  uint16_t stationAttemptCount_ = 0;
+  int16_t lastStationStatus_ = -1;
   bool setupPortalActive_ = false;
   bool mdnsStarted_ = false;
   bool wasStationConnected_ = false;
 };
 
 }  // namespace wortuhr
-

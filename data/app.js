@@ -76,7 +76,7 @@ function demoStatus() {
     ntpSynced: true,
     temperatureC: 21.4,
     freeHeap: 184320,
-    network: { stationConnected: false, setupPortalActive: true, setupClients: 0, ip: "192.168.4.1", ssid: "", rssi: 0, hostname: "wortuhr" },
+    network: { stationConnected: false, setupPortalActive: true, setupClients: 0, ip: "192.168.4.1", ssid: "", rssi: 0, hostname: "wortuhr", state: "Kein Heimnetz konfiguriert", attempts: 0 },
     display: {
       brightness: 80,
       scene: "Uhr",
@@ -149,6 +149,11 @@ function updateStatus(status) {
   $("temperatureState").textContent = status.temperatureC == null ? "Keine Daten" : `${Number(status.temperatureC).toFixed(1)} °C`;
   $("heapState").textContent = status.freeHeap == null ? "Keine Daten" : `${Math.round(status.freeHeap / 1024)} KB`;
   $("ipAddress").textContent = status.network?.ip || "";
+  $("wifiDiagnosticState").textContent = status.network?.state || "Keine Statusdaten";
+  const attempts = status.network?.attempts ?? 0;
+  $("wifiDiagnosticDetails").textContent = status.network?.stationConnected
+    ? `${status.network.ssid}, ${status.network.rssi} dBm, ${status.network.ip}`
+    : `SSID: ${status.network?.ssid || "nicht gesetzt"}. Verbindungsversuche: ${attempts}`;
 
   const dot = $("connectionDot");
   dot.className = "status-dot";
@@ -231,7 +236,7 @@ async function saveConfig(payload, successMessage) {
   try {
     const response = await api("/api/config", { method: "POST", body: payload });
     config = { ...config, ...payload };
-    toast(response.restartRequired ? `${successMessage}. Neustart erforderlich.` : successMessage);
+    toast(response.restartScheduled ? `${successMessage}. Die Wortuhr startet neu.` : successMessage);
   } catch (error) {
     toast(error.message, true);
   }

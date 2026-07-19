@@ -142,6 +142,8 @@ void WebController::handleStatus() {
   network["ssid"] = network_.connectedSsid();
   network["rssi"] = network_.signalStrength();
   network["hostname"] = config_.hostname;
+  network["state"] = network_.stationState();
+  network["attempts"] = network_.stationAttemptCount();
 
   JsonObject display = document["display"].to<JsonObject>();
   display["brightness"] = display_.brightnessPercent();
@@ -235,7 +237,9 @@ void WebController::handleSaveConfig() {
   JsonDocument response;
   response["ok"] = true;
   response["restartRequired"] = restartRequired;
+  response["restartScheduled"] = restartRequired;
   sendJson(response);
+  if (restartRequired) restartAt_ = millis() + 1500;
 }
 
 void WebController::handleIcons() {

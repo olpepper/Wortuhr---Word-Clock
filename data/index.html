@@ -146,7 +146,8 @@
           <article class="card settings-card">
             <div class="card-head"><div><span class="card-label">Heimnetz</span><strong>WLAN-Zugang</strong></div></div>
             <label class="field"><span>WLAN-Name</span><input id="wifiSsid" type="text" maxlength="32" autocomplete="off"></label>
-            <label class="field"><span>WLAN-Passwort</span><input id="wifiPassword" type="password" maxlength="64" autocomplete="new-password" placeholder="Unverändert lassen"></label>
+            <label class="field"><span>WLAN-Passwort</span><input id="wifiPassword" type="password" minlength="8" maxlength="64" autocomplete="new-password" placeholder="Unverändert lassen"></label>
+            <div class="network-diagnostic" aria-live="polite"><strong id="wifiDiagnosticState">Status wird geladen</strong><small id="wifiDiagnosticDetails">Noch keine Netzwerkdaten</small></div>
             <label class="field"><span>Hostname</span><div class="input-suffix"><input id="hostname" type="text" maxlength="31" value="wortuhr"><span>.local</span></div></label>
             <label class="switch-row warning-switch"><span><strong>Gespeichertes WLAN entfernen</strong><small>Nach dem Neustart öffnet sich das Setup-Netzwerk</small></span><input id="forgetWifi" type="checkbox"><i></i></label>
           </article>
